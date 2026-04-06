@@ -29,6 +29,13 @@ export default function UsersPage() {
 
   const showToast = (message, type = 'success') => setToast({ message, type })
 
+  const handleCloseForm = useCallback(() => setFormOpen(false), [])
+  const handleCloseConfirm = useCallback(() => {
+    setConfirmOpen(false)
+    setDeletingUser(null)
+  }, [])
+  const handleCloseToast = useCallback(() => setToast(t => ({ ...t, message: '' })), [])
+
   const loadUsers = useCallback(async () => {
     setLoading(true)
     setFetchError(null)
@@ -165,7 +172,8 @@ export default function UsersPage() {
                             <button
                               onClick={() => openEdit(user)}
                               className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors cursor-pointer"
-                              title="Editar"
+                              aria-label={`Editar ${user.name}`}
+                              title={`Editar ${user.name}`}
                             >
                               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
@@ -175,7 +183,8 @@ export default function UsersPage() {
                             <button
                               onClick={() => openDelete(user)}
                               className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-md transition-colors cursor-pointer"
-                              title="Remover"
+                              aria-label={`Remover ${user.name}`}
+                              title={`Remover ${user.name}`}
                             >
                               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
@@ -198,7 +207,7 @@ export default function UsersPage() {
         isOpen={formOpen}
         user={editingUser}
         onSave={handleSave}
-        onCancel={() => setFormOpen(false)}
+        onCancel={handleCloseForm}
         isLoading={formLoading}
       />
 
@@ -206,14 +215,14 @@ export default function UsersPage() {
         isOpen={confirmOpen}
         userName={deletingUser?.name}
         onConfirm={handleDelete}
-        onCancel={() => { setConfirmOpen(false); setDeletingUser(null) }}
+        onCancel={handleCloseConfirm}
         isLoading={deleteLoading}
       />
 
       <Toast
         message={toast.message}
         type={toast.type}
-        onClose={() => setToast(t => ({ ...t, message: '' }))}
+        onClose={handleCloseToast}
       />
     </div>
   )

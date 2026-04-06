@@ -13,6 +13,8 @@ export default function Toast({ message, type = 'success', onClose }) {
 
   return (
     <div
+      role={isSuccess ? 'status' : 'alert'}
+      aria-live={isSuccess ? 'polite' : 'assertive'}
       className={`fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-lg shadow-lg text-white text-sm font-medium ${
         isSuccess ? 'bg-green-600' : 'bg-red-600'
       }`}
@@ -28,7 +30,7 @@ export default function Toast({ message, type = 'success', onClose }) {
         </svg>
       )}
       <span>{message}</span>
-      <button onClick={onClose} className="ml-1 opacity-75 hover:opacity-100 flex-shrink-0">
+      <button onClick={onClose} aria-label="Fechar notificação" className="ml-1 opacity-75 hover:opacity-100 flex-shrink-0 cursor-pointer">
         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
         </svg>
