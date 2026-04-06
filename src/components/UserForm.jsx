@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import Spinner from './Spinner.jsx'
 
 export default function UserForm({ isOpen, user, onSave, onCancel, isLoading }) {
   const [name, setName] = useState('')
@@ -12,6 +13,15 @@ export default function UserForm({ isOpen, user, onSave, onCancel, isLoading }) 
       setErrors([])
     }
   }, [isOpen, user])
+
+  useEffect(() => {
+    if (!isOpen || isLoading) return
+    function onKeyDown(e) {
+      if (e.key === 'Escape') onCancel()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [isOpen, isLoading, onCancel])
 
   const isEditing = !!user
 
@@ -28,27 +38,28 @@ export default function UserForm({ isOpen, user, onSave, onCancel, isLoading }) 
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="user-form-title">
       <div className="absolute inset-0 bg-black/40" onClick={!isLoading ? onCancel : undefined} />
       <div className="relative bg-white rounded-xl shadow-xl w-full max-w-md mx-4 p-6">
-        <h2 className="text-xl font-semibold text-gray-800 mb-5">
+        <h2 id="user-form-title" className="text-xl font-semibold text-gray-800 mb-5">
           {isEditing ? 'Editar Usuário' : 'Novo Usuário'}
         </h2>
 
         {errors.length > 0 && (
           <ul className="mb-4 bg-red-50 border border-red-200 rounded-lg p-3 space-y-1">
-            {errors.map((msg, i) => (
-              <li key={i} className="text-sm text-red-600">{msg}</li>
+            {errors.map((msg) => (
+              <li key={msg} className="text-sm text-red-600">{msg}</li>
             ))}
           </ul>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="user-name" className="block text-sm font-medium text-gray-700 mb-1">
               Nome
             </label>
             <input
+              id="user-name"
               type="text"
               value={name}
               onChange={e => setName(e.target.value)}
@@ -60,10 +71,11 @@ export default function UserForm({ isOpen, user, onSave, onCancel, isLoading }) 
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="user-email" className="block text-sm font-medium text-gray-700 mb-1">
               E-mail
             </label>
             <input
+              id="user-email"
               type="email"
               value={email}
               onChange={e => setEmail(e.target.value)}
@@ -98,11 +110,4 @@ export default function UserForm({ isOpen, user, onSave, onCancel, isLoading }) 
   )
 }
 
-function Spinner() {
-  return (
-    <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
-      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-    </svg>
-  )
-}
+
